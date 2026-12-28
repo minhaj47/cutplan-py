@@ -1,0 +1,49 @@
+[project]
+name = "cutplan-engine"
+version = "0.1.0"
+description = "cutplan Python engine: CP-SAT solvers and ML estimators, called by the Go app over JSON (stdin/stdout)."
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "numpy>=2.0",
+    "ortools>=9.12",
+    "pydantic>=2.9,<3",
+]
+
+[project.scripts]
+cutplan-engine = "cutplan_engine.__main__:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "jsonschema>=4.23",
+    "referencing>=0.35",
+    "ruff>=0.8",
+    "mypy>=1.13",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cutplan_engine"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["ortools.linear_solver"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+markers = ["slow: takes tens of seconds (skipped by make test-short)"]
+testpaths = ["tests"]
