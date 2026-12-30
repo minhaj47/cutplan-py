@@ -16,10 +16,8 @@ from typing import Any
 
 from pydantic import BaseModel, ValidationError
 
-from . import __version__, cut_order, estimator, roll_alloc
+from . import __version__, cut_order, estimator
 from .contracts import (
-    AllocateRollsRequest,
-    AllocateRollsResponse,
     Estimate,
     EstimateMarkersRequest,
     EstimateMarkersResponse,
@@ -49,27 +47,6 @@ def solve_cut_order(req: SolveCutOrderRequest) -> SolveCutOrderResponse:
         status=r.status,
         message=r.message,
         lays=r.lays,
-        solver=SolverInfo(
-            name="cp-sat",
-            version=_ortools_version() or "unknown",
-            status=r.solver_status,
-            objective=r.objective,
-            best_bound=r.best_bound,
-            wall_time_s=round(r.wall_time_s, 3),
-        ),
-    )
-
-
-def allocate_rolls(req: AllocateRollsRequest) -> AllocateRollsResponse:
-    o = req.options
-    r = roll_alloc.solve(
-        req.lays, req.rolls, req.rules, o.time_limit_s, o.seed, o.workers or 1, hint=req.hint
-    )
-    return AllocateRollsResponse(
-        request_id=req.request_id,
-        status=r.status,
-        message=r.message,
-        allocations=r.allocations,
         solver=SolverInfo(
             name="cp-sat",
             version=_ortools_version() or "unknown",
@@ -151,13 +128,11 @@ def estimate_markers(req: EstimateMarkersRequest) -> EstimateMarkersResponse:
 # command name -> (request model, handler, response model used for errors)
 HANDLERS: dict[str, tuple[type[BaseModel], Callable[[Any], BaseModel], type[BaseModel]]] = {
     "solve_cut_order": (SolveCutOrderRequest, solve_cut_order, SolveCutOrderResponse),
-    "allocate_rolls": (AllocateRollsRequest, allocate_rolls, AllocateRollsResponse),
     "estimate_markers": (EstimateMarkersRequest, estimate_markers, EstimateMarkersResponse),
 }
 
 _EMPTY_LIST_FIELD = {
     SolveCutOrderResponse: "lays",
-    AllocateRollsResponse: "allocations",
     EstimateMarkersResponse: "estimates",
 }
 

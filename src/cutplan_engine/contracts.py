@@ -115,58 +115,6 @@ class SolveCutOrderResponse(Strict):
     solver: SolverInfo | None = None
 
 
-# --- allocate_rolls --------------------------------------------------------
-
-
-class LayIn(Strict):
-    lay_id: Annotated[str, Field(min_length=1)]
-    colour: Annotated[str, Field(min_length=1)]
-    marker_id: Annotated[str, Field(min_length=1)]
-    plies: PosInt
-    ply_length_mm: PosInt
-    width_mm: PosInt
-
-
-class RollIn(Strict):
-    roll_id: Annotated[str, Field(min_length=1)]
-    colour: Annotated[str, Field(min_length=1)]
-    shade_lot: Annotated[str, Field(min_length=1)]
-    length_mm: PosInt
-    usable_width_mm: PosInt
-    leftover: bool = False  # from an earlier order: better used than kept
-
-
-class AllocateRules(Strict):
-    max_lays_per_roll: PosInt
-    allow_shade_mix_in_lay: bool
-    min_reusable_remnant_mm: NonNegInt
-
-
-class Allocation(Strict):
-    lay_id: Annotated[str, Field(min_length=1)]
-    roll_id: Annotated[str, Field(min_length=1)]
-    plies: PosInt
-
-
-class AllocateRollsRequest(Strict):
-    contract_version: Literal["1"]
-    request_id: Annotated[str, Field(min_length=1)]
-    lays: list[LayIn] = Field(min_length=1)
-    rolls: list[RollIn] = Field(min_length=1)
-    rules: AllocateRules
-    options: Options
-    hint: list[Allocation] | None = None
-
-
-class AllocateRollsResponse(Strict):
-    contract_version: Literal["1"] = CONTRACT_VERSION
-    request_id: str
-    status: Status
-    message: str
-    allocations: list[Allocation]
-    solver: SolverInfo | None = None
-
-
 # --- estimate_markers ------------------------------------------------------
 
 
