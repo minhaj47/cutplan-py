@@ -45,5 +45,4 @@ module = ["ortools.linear_solver"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
-markers = ["slow: takes tens of seconds (skipped by make test-short)"]
 testpaths = ["tests"]

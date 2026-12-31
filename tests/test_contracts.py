@@ -23,8 +23,6 @@ FIXTURES = CONTRACTS / "fixtures"
 MODELS: dict[tuple[str, str], type[BaseModel]] = {
     ("solve_cut_order", "request"): c.SolveCutOrderRequest,
     ("solve_cut_order", "response"): c.SolveCutOrderResponse,
-    ("allocate_rolls", "request"): c.AllocateRollsRequest,
-    ("allocate_rolls", "response"): c.AllocateRollsResponse,
     ("estimate_markers", "request"): c.EstimateMarkersRequest,
     ("estimate_markers", "response"): c.EstimateMarkersResponse,
     ("version", "response"): c.VersionResponse,
@@ -71,7 +69,7 @@ def test_every_command_has_fixtures() -> None:
     assert seen == set(MODELS)
 
 
-@pytest.mark.parametrize("command", ["solve_cut_order", "allocate_rolls"])
+@pytest.mark.parametrize("command", ["solve_cut_order"])
 def test_solver_response_matches_schema(command: str) -> None:
     raw = (FIXTURES / command / "basic.request.json").read_text()
     out, code = run(command, raw)
@@ -95,11 +93,11 @@ def test_version_matches_schema() -> None:
     ["not json", "[]", '{"contract_version": "1"}', '{"contract_version": "2", "request_id": "x"}'],
 )
 def test_bad_request_gives_schema_valid_error(raw: str) -> None:
-    out, code = run("allocate_rolls", raw)
+    out, code = run("solve_cut_order", raw)
     assert code == 0
     data = json.loads(out)
     assert data["status"] == "error"
-    assert not list(_validator("allocate_rolls", "response").iter_errors(data))
+    assert not list(_validator("solve_cut_order", "response").iter_errors(data))
 
 
 def test_unknown_command() -> None:
@@ -109,10 +107,10 @@ def test_unknown_command() -> None:
 
 
 def test_models_reject_unknown_fields() -> None:
-    data = json.loads((FIXTURES / "allocate_rolls" / "basic.request.json").read_text())
+    data = json.loads((FIXTURES / "solve_cut_order" / "basic.request.json").read_text())
     data["surprise"] = 1
     with pytest.raises(ValueError):
-        c.AllocateRollsRequest.model_validate(data)
+        c.SolveCutOrderRequest.model_validate(data)
 
 
 def test_estimate_markers_fixture_request() -> None:
